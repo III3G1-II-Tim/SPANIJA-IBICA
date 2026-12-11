@@ -137,6 +137,49 @@
     });
   });
 
+  /* ---------- Traka napretka skrola (ispod navbara) ---------- */
+  const traka = document.createElement("div");
+  traka.className = "progress";
+  traka.setAttribute("aria-hidden", "true");
+  navbar.appendChild(traka);
+
+  const osveziTraku = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    traka.style.setProperty("--p", max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+  };
+
+  osveziTraku();
+  window.addEventListener("scroll", osveziTraku, { passive: true });
+  window.addEventListener("resize", osveziTraku);
+
+  /* ---------- Pojavljivanje elemenata pri skrolu ----------
+     U HTML-u: data-reveal ("levo", "desno" ili prazno = odozdo)
+     i opciono data-reveal-delay="150" (milisekunde). */
+  const zaPojavu = document.querySelectorAll("[data-reveal]");
+
+  const pokazi = (el) => {
+    el.style.setProperty("--d", `${el.dataset.revealDelay || 0}ms`);
+    el.classList.add("is-visible");
+  };
+
+  if (zaPojavu.length) {
+    if ("IntersectionObserver" in window) {
+      const pojava = new IntersectionObserver(
+        (unosi) => {
+          unosi.forEach((unos) => {
+            if (!unos.isIntersecting) return;
+            pokazi(unos.target);
+            pojava.unobserve(unos.target);
+          });
+        },
+        { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
+      );
+      zaPojavu.forEach((el) => pojava.observe(el));
+    } else {
+      zaPojavu.forEach(pokazi);
+    }
+  }
+
   /* ---------- Zvezdice (ocena iz data-ocena) ---------- */
   const SVG_NS = "http://www.w3.org/2000/svg";
 

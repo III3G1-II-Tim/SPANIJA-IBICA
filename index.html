@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Španija – Ibica</title>
 
+  <!-- animacije se uključuju samo kad JavaScript radi -->
+  <script>document.documentElement.classList.add("js");</script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -45,7 +48,7 @@
           <li><a class="navbar__link" href="o-nama.html">O nama</a></li>
           <li><a class="navbar__link" href="#kontakt">Kontakt</a></li>
           <li><a class="navbar__link" href="recenzije.html">Recenzije</a></li>
-          <li><a class="navbar__link" href="#login">LogIn</a></li>
+          <li><a class="navbar__link" href="login.html">LogIn</a></li>
         </ul>
 
         <a class="navbar__cta" href="https://www.booking.com" target="_blank" rel="noopener noreferrer">
@@ -161,22 +164,22 @@
   <footer class="footer" id="kontakt">
     <div class="footer__inner">
 
-      <div class="footer__brand">
+      <div class="footer__brand" data-reveal>
         <img src="images/spain-logo.svg" alt="Logo Španije" width="72" height="48">
         <p>Tvoja agencija za putovanje na Ibicu. Smeštaj, prevoz i saveti za svaki tip odmora.</p>
       </div>
 
-      <nav class="footer__col" aria-label="Stranice">
+      <nav class="footer__col" aria-label="Stranice" data-reveal data-reveal-delay="120">
         <h2 class="footer__heading">Stranice</h2>
         <ul class="footer__links">
           <li><a href="#pocetna">Početna</a></li>
           <li><a href="o-nama.html">O nama</a></li>
           <li><a href="recenzije.html">Recenzije</a></li>
-          <li><a href="#login">LogIn</a></li>
+          <li><a href="login.html">LogIn</a></li>
         </ul>
       </nav>
 
-      <address class="footer__col">
+      <address class="footer__col" data-reveal data-reveal-delay="240">
         <h2 class="footer__heading">Kontakt</h2>
         <ul class="footer__contact">
           <li>
