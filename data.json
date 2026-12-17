@@ -1,0 +1,54 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "ime": "Admin",
+      "prezime": "Ibica",
+      "email": "admin@ibiza-agencija.com",
+      "telefon": "+381 60 123 4567",
+      "adresa": "Ibiza, Španija",
+      "lozinkaHash": "3eb3fe66b31e3b4d10fa70b5cad49c7112294af6ae4e476a1c405155d45aa121",
+      "uloga": "admin"
+    },
+    {
+      "id": 1797517825762,
+      "ime": "Vojin",
+      "prezime": "milcev",
+      "telefon": "0622144352",
+      "adresa": "nis,milana krikovicxa 4",
+      "email": "vojaqzzmilceb@gmail.com",
+      "lozinkaHash": "4ebe8614613902c60824c9d871a2bd7eb3d5e383cddd1df1341e0f6fb8e9cce3",
+      "uloga": "korisnik"
+    }
+  ],
+  "ponude": [
+    {
+      "id": 1,
+      "tip": "Letovi",
+      "naziv": "Beograd – Ibica",
+      "opis": "Povratna karta",
+      "cena": "od 120 €"
+    },
+    {
+      "id": 2,
+      "tip": "Trajekti",
+      "naziv": "Barselona – Ibica",
+      "opis": "Putnici i vozila",
+      "cena": "od 60 €"
+    },
+    {
+      "id": 3,
+      "tip": "Hoteli",
+      "naziv": "Hotel Playa Azul",
+      "opis": "4 zvezdice, Sant Antoni",
+      "cena": "od 95 € / noć"
+    },
+    {
+      "id": 1797518015459,
+      "tip": "Letovi",
+      "naziv": "Beograd-ibica",
+      "opis": "Privatni Avion",
+      "cena": "150$"
+    }
+  ]
+}
