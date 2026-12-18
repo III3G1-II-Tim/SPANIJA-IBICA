@@ -7,7 +7,24 @@
   const links = [...menu.querySelectorAll(".navbar__link")];
   const mobilni = window.matchMedia("(max-width: 900px)");
 
-  /* ---------- Mobilni meni ---------- */
+  const osveziNavAuth = () => {
+    const label = navbar.querySelector(".nav-auth-label");
+    if (!label) return;
+    try {
+      const sess = JSON.parse(localStorage.getItem("ibiza_session") || "null");
+      if (sess && sess.korisnik) {
+        label.textContent = sess.korisnik.uloga === "admin" ? "Admin" : sess.korisnik.ime;
+      } else {
+        label.textContent = "LogIn";
+      }
+    } catch {
+      label.textContent = "LogIn";
+    }
+  };
+
+  osveziNavAuth();
+  window.addEventListener("ibiza-auth-change", osveziNavAuth);
+
   const jeOtvoren = () => burger.getAttribute("aria-expanded") === "true";
 
   const postaviMeni = (otvoren) => {
@@ -18,17 +35,14 @@
 
   burger.addEventListener("click", () => postaviMeni(!jeOtvoren()));
 
-  // zatvori meni kad se klikne link
   menu.addEventListener("click", (e) => {
     if (e.target.closest("a")) postaviMeni(false);
   });
 
-  // zatvori meni kad se klikne van navbara
   document.addEventListener("click", (e) => {
     if (!navbar.contains(e.target)) postaviMeni(false);
   });
 
-  // zatvori meni na Escape i vrati fokus na dugme
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && jeOtvoren()) {
       postaviMeni(false);
@@ -36,10 +50,8 @@
     }
   });
 
-  // reset kad se pređe između mobilnog i desktop prikaza
   mobilni.addEventListener("change", () => postaviMeni(false));
 
-  /* ---------- Senka i smanjenje navbara pri skrolu ---------- */
   const naSkrol = () => {
     navbar.classList.toggle("navbar--scrolled", window.scrollY > 10);
   };
@@ -47,7 +59,6 @@
   naSkrol();
   window.addEventListener("scroll", naSkrol, { passive: true });
 
-  /* ---------- Aktivni link prema sekciji na ekranu ---------- */
   const sekcije = links
     .map((link) => {
       const href = link.getAttribute("href");
@@ -60,15 +71,13 @@
   const jeDoDna = () =>
     window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
 
-  // link stranice na kojoj se trenutno nalazimo (npr. "O nama" na o-nama.html)
   const trenutna = links.find((link) => link.getAttribute("aria-current") === "page");
-  let poslednja = null; // poslednja sekcija koju je posmatrač označio
-  let naDnu = false;    // da li je strana trenutno skrolovana do dna
+  let poslednja = null;
+  let naDnu = false;
 
   const oznaciAktivan = (id) => {
     const postoji = links.some((link) => link.getAttribute("href") === `#${id}`);
     links.forEach((link) => {
-      // ako nijedna sekcija nije označena, aktivna je link trenutne stranice
       const aktivan = postoji ? link.getAttribute("href") === `#${id}` : link === trenutna;
       link.classList.toggle("is-active", aktivan);
     });
@@ -77,7 +86,6 @@
   if ("IntersectionObserver" in window && sekcije.length) {
     const observer = new IntersectionObserver(
       (unosi) => {
-        // na dnu strane Kontakt ima prednost (vidi niže)
         if (jeDoDna()) return;
         unosi.forEach((unos) => {
           if (unos.isIntersecting) {
@@ -85,19 +93,16 @@
             oznaciAktivan(poslednja);
           } else if (trenutna) {
             poslednja = null;
-            oznaciAktivan(null); // izašli smo iz footera
+            oznaciAktivan(null);
           }
         });
       },
-      // sekcija je "aktivna" kad prelazi sredinu ekrana
       { rootMargin: "-45% 0px -50% 0px" }
     );
 
     sekcije.forEach((sekcija) => observer.observe(sekcija));
   }
 
-  // footer je nizak i ne stigne do sredine ekrana, pa se Kontakt
-  // označava kad se strana skroluje do dna
   window.addEventListener(
     "scroll",
     () => {
@@ -105,7 +110,6 @@
         naDnu = true;
         oznaciAktivan("kontakt");
       } else if (naDnu) {
-        // napustili smo dno: vrati prethodno stanje
         naDnu = false;
         oznaciAktivan(poslednja);
       }
@@ -113,7 +117,6 @@
     { passive: true }
   );
 
-  /* ---------- Flip kartice ---------- */
   document.querySelectorAll(".card").forEach((kartica) => {
     const prednja = kartica.querySelector(".card__face--front");
     const zadnja = kartica.querySelector(".card__face--back");
@@ -121,12 +124,9 @@
     kartica.addEventListener("click", () => {
       const okrenuta = kartica.classList.toggle("is-flipped");
       kartica.setAttribute("aria-pressed", String(okrenuta));
-
-      // čitač ekrana čita samo stranu koja je trenutno vidljiva
       prednja.setAttribute("aria-hidden", String(okrenuta));
       zadnja.setAttribute("aria-hidden", String(!okrenuta));
 
-      // restart odskoka pri svakom okretanju
       kartica.classList.remove("is-popping");
       void kartica.offsetWidth;
       kartica.classList.add("is-popping");
@@ -137,7 +137,6 @@
     });
   });
 
-  /* ---------- Traka napretka skrola (ispod navbara) ---------- */
   const traka = document.createElement("div");
   traka.className = "progress";
   traka.setAttribute("aria-hidden", "true");
@@ -152,9 +151,6 @@
   window.addEventListener("scroll", osveziTraku, { passive: true });
   window.addEventListener("resize", osveziTraku);
 
-  /* ---------- Pojavljivanje elemenata pri skrolu ----------
-     U HTML-u: data-reveal ("levo", "desno" ili prazno = odozdo)
-     i opciono data-reveal-delay="150" (milisekunde). */
   const zaPojavu = document.querySelectorAll("[data-reveal]");
 
   const pokazi = (el) => {
@@ -180,7 +176,6 @@
     }
   }
 
-  /* ---------- Zvezdice (ocena iz data-ocena) ---------- */
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   const napraviZvezde = (el) => {
@@ -204,7 +199,6 @@
 
   document.querySelectorAll(".stars[data-ocena]").forEach(napraviZvezde);
 
-  /* ---------- Recenzije: zbir, filteri i animacije ---------- */
   const recGrid = document.querySelector(".rec-grid");
 
   if (recGrid) {
@@ -212,7 +206,6 @@
     const manjeAnimacija = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const imaObserver = "IntersectionObserver" in window;
 
-    // --- zbir ocena (računa se iz kartica) ---
     const sumarno = document.getElementById("sumarno");
     const ocene = kartice.map((k) => Number(k.dataset.ocena));
     const ukupno = ocene.length;
@@ -233,7 +226,6 @@
       red.querySelector(".bar__count").textContent = broj;
     });
 
-    // broj raste od 0 do proseka
     const animirajProsek = () => {
       if (manjeAnimacija) {
         prosekEl.textContent = format(prosek);
@@ -267,7 +259,6 @@
       prosekEl.textContent = format(prosek);
     }
 
-    // --- pojavljivanje kartica pri skrolu ---
     const pokaziKarticu = (kartica, kasnjenje) => {
       kartica.style.setProperty("--d", `${kasnjenje}ms`);
       kartica.classList.add("is-in");
@@ -290,7 +281,6 @@
     if (kartObserver) kartice.forEach((k) => kartObserver.observe(k));
     else kartice.forEach((k) => pokaziKarticu(k, 0));
 
-    // --- filteri ---
     const filteri = [...document.querySelectorAll(".filter")];
     const brojEl = document.getElementById("rec-broj");
     const praznoEl = document.getElementById("rec-prazno");
@@ -308,7 +298,7 @@
         kartica.hidden = !prolazi(kartica, filter);
       });
 
-      void recGrid.offsetWidth; // da se animacija pokrene ispočetka
+      void recGrid.offsetWidth;
 
       kartice.forEach((kartica) => {
         if (kartica.hidden) return;
@@ -330,7 +320,6 @@
     brojEl.textContent = `Prikazano ${ukupno} od ${ukupno} ${rec(ukupno)}`;
   }
 
-  /* ---------- Godina u footeru ---------- */
   const godina = document.getElementById("godina");
   if (godina) godina.textContent = new Date().getFullYear();
 })();

@@ -1,21 +1,14 @@
-/* ==========================================================
-   Varijable
-   ========================================================== */
 :root {
   --boja-akcent: #D5A572;
   --boja-svetla: #DBE6E5;
   --boja-siva: #676C6C;
   --boja-teksta: #000000;
-
   --visina-navbara: 80px;
   --visina-navbara-mala: 64px;
   --sirina-kontejnera: 1200px;
   --prelaz: 0.25s ease;
 }
 
-/* ==========================================================
-   Osnova
-   ========================================================== */
 *,
 *::before,
 *::after {
@@ -33,6 +26,11 @@ body {
   font-family: "Fira Sans", sans-serif;
   color: var(--boja-teksta);
   background: #fff;
+  animation: stranica-ulaz 0.6s ease backwards;
+}
+
+main {
+  overflow-x: clip;
 }
 
 a:focus-visible,
@@ -42,7 +40,6 @@ button:focus-visible {
   border-radius: 4px;
 }
 
-/* sakrivena biblioteka ikonica */
 .sprite {
   position: absolute;
   width: 0;
@@ -58,9 +55,6 @@ button:focus-visible {
   stroke-linejoin: round;
 }
 
-/* ==========================================================
-   Navbar
-   ========================================================== */
 .navbar {
   position: fixed;
   top: 0;
@@ -88,7 +82,6 @@ button:focus-visible {
   justify-content: space-between;
 }
 
-/* ----- Logo (levo) ----- */
 .navbar__logo {
   display: flex;
   align-items: center;
@@ -98,14 +91,17 @@ button:focus-visible {
   display: block;
   height: 48px;
   width: auto;
-  transition: height var(--prelaz);
+  transition: height var(--prelaz), transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.navbar__logo:hover img {
+  transform: rotate(-4deg) scale(1.07);
 }
 
 .navbar--scrolled .navbar__logo img {
   height: 40px;
 }
 
-/* ----- Meni (desno) ----- */
 .navbar__menu {
   display: flex;
   align-items: center;
@@ -127,6 +123,17 @@ button:focus-visible {
   text-decoration: none;
 }
 
+.nav-auth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-auth-icon {
+  width: 18px;
+  height: 18px;
+}
+
 .navbar__link::after {
   content: "";
   position: absolute;
@@ -146,7 +153,6 @@ button:focus-visible {
   transform: scaleX(1);
 }
 
-/* ----- Dugme Rezerviši (odvojeno) ----- */
 .navbar__cta {
   position: relative;
   margin-left: 48px;
@@ -161,7 +167,6 @@ button:focus-visible {
   transition: background var(--prelaz), border-color var(--prelaz), color var(--prelaz);
 }
 
-/* tanka vertikalna linija koja vizuelno odvaja dugme */
 .navbar__cta::before {
   content: "";
   position: absolute;
@@ -181,7 +186,6 @@ button:focus-visible {
   color: #fff;
 }
 
-/* ----- Hamburger (samo mobilni) ----- */
 .navbar__burger {
   display: none;
   width: 44px;
@@ -217,9 +221,18 @@ button:focus-visible {
   transform: translateY(-8px) rotate(-45deg);
 }
 
-/* ==========================================================
-   Hero
-   ========================================================== */
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 3px;
+  background: var(--boja-siva);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
 .hero {
   position: relative;
   display: flex;
@@ -233,9 +246,6 @@ button:focus-visible {
   scroll-margin-top: var(--visina-navbara-mala);
   color: #fff;
   text-align: center;
-
-  /* SLIKA PLAŽE: ubaci images/hero-beach.jpg (ili .jpeg / .png / .webp).
-     Ako je nema, prikazuje se crtež images/hero-beach.svg. */
   background-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.12) 40%, rgba(0, 0, 0, 0.5) 100%),
     url("images/hero-beach.jpg"),
@@ -262,18 +272,18 @@ button:focus-visible {
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
 }
 
-/* talas na dnu hero sekcije prelazi u sledeću sekciju */
 .hero__wave {
   position: absolute;
-  left: 0;
+  left: -2%;
   bottom: -1px;
-  width: 100%;
+  width: 104%;
   height: 80px;
   fill: var(--boja-svetla);
+  animation: talas 9s ease-in-out infinite alternate;
 }
 
-/* ----- Dugme Rezerviši ----- */
 .hero__cta {
+  position: relative;
   padding: 16px 60px;
   font-size: 19px;
   font-weight: 600;
@@ -283,6 +293,16 @@ button:focus-visible {
   border-radius: 999px;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
   transition: background var(--prelaz), color var(--prelaz), transform var(--prelaz), box-shadow var(--prelaz);
+}
+
+.hero__cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--boja-akcent);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: prsten 3.6s ease-out 2.4s infinite;
 }
 
 .hero__cta:hover,
@@ -297,16 +317,9 @@ button:focus-visible {
   transform: translateY(0);
 }
 
-/* ----- Jedna animacija pri učitavanju: naslov pa kartice pa dugme ----- */
 @keyframes izlazak {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
 }
 
 .hero__title,
@@ -323,9 +336,6 @@ button:focus-visible {
 .cards li:nth-child(3) { animation-delay: 0.64s; }
 .hero__cta { animation-delay: 0.9s; }
 
-/* ==========================================================
-   Kartice (flip)
-   ========================================================== */
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -336,7 +346,6 @@ button:focus-visible {
   list-style: none;
 }
 
-/* srednja kartica je malo spuštena */
 .cards li:nth-child(2) {
   margin-top: 36px;
 }
@@ -356,14 +365,13 @@ button:focus-visible {
   perspective: 1400px;
 }
 
-/* odskok celog kartona pri okretanju */
 .card.is-popping {
   animation: odskok 0.9s ease;
 }
 
 @keyframes odskok {
-  0%   { transform: scale(1); }
-  35%  { transform: scale(1.07) translateY(-10px); }
+  0% { transform: scale(1); }
+  35% { transform: scale(1.07) translateY(-10px); }
   100% { transform: scale(1); }
 }
 
@@ -373,7 +381,6 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  /* mali "preskok" na kraju daje osećaj težine kartice */
   transition: transform 0.95s cubic-bezier(0.3, 1.25, 0.45, 1);
 }
 
@@ -404,7 +411,6 @@ button:focus-visible {
   box-shadow: 0 26px 50px rgba(0, 0, 0, 0.38);
 }
 
-/* ----- Prednja strana ----- */
 .card__face--front {
   justify-content: flex-end;
   background:
@@ -453,7 +459,6 @@ button:focus-visible {
   transform: rotate(180deg);
 }
 
-/* ----- Zadnja strana ----- */
 .card__face--back {
   justify-content: center;
   gap: 16px;
@@ -486,7 +491,6 @@ button:focus-visible {
   stroke-width: 1.2;
 }
 
-/* opis se pojavljuje tek kad se kartica okrene */
 .card__face--back .card__title,
 .card__face--back .card__text {
   opacity: 0;
@@ -506,9 +510,6 @@ button:focus-visible {
   transition-delay: 0.6s;
 }
 
-/* ==========================================================
-   Privremene sekcije (obriši kad dodaš pravi sadržaj)
-   ========================================================== */
 .sekcija {
   display: flex;
   align-items: center;
@@ -522,9 +523,6 @@ button:focus-visible {
   background: var(--boja-svetla);
 }
 
-/* ==========================================================
-   Podstranice: hero
-   ========================================================== */
 .page-hero {
   position: relative;
   display: flex;
@@ -540,7 +538,6 @@ button:focus-visible {
   background-position: center;
 }
 
-/* SLIKA: images/o-nama-hero.jpg (ili .jpeg / .png / .webp), inače crtež plaže */
 .page-hero--onama {
   background-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 100%),
@@ -551,7 +548,6 @@ button:focus-visible {
     url("images/hero-beach.svg");
 }
 
-/* SLIKA: images/work-travel-hero.jpg (ili .jpeg / .png / .webp) */
 .page-hero--wat {
   background-image:
     linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 100%),
@@ -562,9 +558,16 @@ button:focus-visible {
     url("images/hero-beach.svg");
 }
 
-/* ==========================================================
-   O nama: opis levo, slika desno
-   ========================================================== */
+.page-hero--recenzije {
+  background-image:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 100%),
+    url("images/recenzije-hero.jpg"),
+    url("images/recenzije-hero.jpeg"),
+    url("images/recenzije-hero.png"),
+    url("images/recenzije-hero.webp"),
+    url("images/hero-beach.svg");
+}
+
 .about {
   padding: 72px 24px 104px;
   background: var(--boja-svetla);
@@ -601,18 +604,48 @@ button:focus-visible {
   background-color: var(--boja-akcent);
   background-size: cover;
   background-position: center;
-  /* SLIKA: images/o-nama.jpg (ili .jpeg / .png / .webp) */
   background-image:
     url("images/o-nama.jpg"),
     url("images/o-nama.jpeg"),
     url("images/o-nama.png"),
     url("images/o-nama.webp"),
     url("images/hero-beach.svg");
+  transition: transform 0.6s ease, box-shadow 0.6s ease;
 }
 
-/* ==========================================================
-   Ponuda: letovi, trajekti, hoteli
-   ========================================================== */
+.about__photo:hover {
+  transform: scale(1.02);
+  box-shadow: 0 28px 56px rgba(103, 108, 108, 0.5);
+}
+
+.about__link {
+  position: relative;
+  display: inline-block;
+  margin-top: 8px;
+  padding-bottom: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--boja-teksta);
+  text-decoration: none;
+}
+
+.about__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--boja-akcent);
+  transform-origin: left;
+  transition: transform var(--prelaz);
+}
+
+.about__link:hover::after,
+.about__link:focus-visible::after {
+  transform: scaleX(0.35);
+}
+
 .ponuda {
   padding: 96px 24px 104px;
   background: #fff;
@@ -655,6 +688,12 @@ button:focus-visible {
   background: var(--boja-svetla);
   border-top: 4px solid var(--boja-akcent);
   border-radius: 22px;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.ponuda__kolona:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 22px 40px rgba(103, 108, 108, 0.3);
 }
 
 .ponuda__naslov {
@@ -734,9 +773,6 @@ button:focus-visible {
   transform: translateY(-2px);
 }
 
-/* ==========================================================
-   Work and Travel poziv
-   ========================================================== */
 .cta-band {
   padding: 80px 24px;
   text-align: center;
@@ -777,48 +813,6 @@ button:focus-visible {
   transform: translateY(-3px);
 }
 
-@media (max-width: 1000px) {
-  .ponuda__grid {
-    grid-template-columns: 1fr;
-    max-width: 560px;
-  }
-}
-
-@media (max-width: 900px) {
-  .page-hero {
-    min-height: 44vh;
-    padding: 56px 16px 100px;
-  }
-
-  .about {
-    padding: 48px 16px 72px;
-  }
-
-  .about__inner {
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-
-  .about__photo {
-    aspect-ratio: 16 / 10;
-  }
-
-  .ponuda {
-    padding: 64px 16px 72px;
-  }
-
-  .ponuda__kolona {
-    padding: 24px;
-  }
-
-  .cta-band {
-    padding: 56px 16px;
-  }
-}
-
-/* ==========================================================
-   Footer
-   ========================================================== */
 .footer {
   background: var(--boja-svetla);
   border-top: 2px solid var(--boja-akcent);
@@ -892,6 +886,11 @@ button:focus-visible {
   height: 38px;
   background: var(--boja-akcent);
   border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.footer__contact li:hover .footer__ico {
+  transform: scale(1.14) rotate(-8deg);
 }
 
 .footer__ico .icon {
@@ -907,164 +906,6 @@ button:focus-visible {
   background: var(--boja-siva);
 }
 
-/* ==========================================================
-   Mobilni
-   ========================================================== */
-@media (max-width: 900px) {
-  /* navbar */
-  .navbar__inner {
-    padding: 0 16px;
-  }
-
-  .navbar__burger {
-    display: flex;
-  }
-
-  .navbar__menu {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 24px;
-    padding: 24px 16px 28px;
-    background: var(--boja-svetla);
-    border-bottom: 2px solid var(--boja-akcent);
-    box-shadow: 0 8px 16px rgba(103, 108, 108, 0.25);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-8px);
-    transition: opacity var(--prelaz), transform var(--prelaz), visibility var(--prelaz);
-  }
-
-  .navbar__menu.is-open {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-  }
-
-  .navbar__list {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .navbar__link {
-    font-size: 19px;
-  }
-
-  .navbar__cta {
-    margin-left: 0;
-    text-align: center;
-  }
-
-  .navbar__cta::before {
-    display: none;
-  }
-
-  /* hero */
-  .hero {
-    gap: 40px;
-    padding: 56px 16px 120px;
-  }
-
-  .hero__wave {
-    height: 56px;
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-    max-width: 420px;
-  }
-
-  .cards li:nth-child(2) {
-    margin-top: 0;
-  }
-
-  .card {
-    height: 270px;
-  }
-
-  /* footer */
-  .footer__inner {
-    grid-template-columns: 1fr;
-    gap: 36px;
-    padding: 48px 16px 36px;
-  }
-}
-
-/* ==========================================================
-   Manje animacija ako korisnik tako želi
-   ========================================================== */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  /* bez animacije opis se odmah vidi na okrenutoj kartici */
-  .card.is-flipped .card__face--back .card__title,
-  .card.is-flipped .card__face--back .card__text {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ==========================================================
-   O nama: link ka recenzijama
-   ========================================================== */
-.about__link {
-  position: relative;
-  display: inline-block;
-  margin-top: 8px;
-  padding-bottom: 4px;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--boja-teksta);
-  text-decoration: none;
-}
-
-.about__link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--boja-akcent);
-  transform-origin: left;
-  transition: transform var(--prelaz);
-}
-
-.about__link:hover::after,
-.about__link:focus-visible::after {
-  transform: scaleX(0.35);
-}
-
-/* ==========================================================
-   Recenzije: hero
-   ========================================================== */
-/* SLIKA: images/recenzije-hero.jpg (ili .jpeg / .png / .webp) */
-.page-hero--recenzije {
-  background-image:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.45) 100%),
-    url("images/recenzije-hero.jpg"),
-    url("images/recenzije-hero.jpeg"),
-    url("images/recenzije-hero.png"),
-    url("images/recenzije-hero.webp"),
-    url("images/hero-beach.svg");
-}
-
-/* ==========================================================
-   Zvezdice
-   ========================================================== */
 .stars {
   display: inline-flex;
   gap: 3px;
@@ -1088,9 +929,6 @@ button:focus-visible {
   height: 28px;
 }
 
-/* ==========================================================
-   Recenzije: kratak tekst + zbir ocena
-   ========================================================== */
 .rec-intro {
   padding: 72px 24px 104px;
   background: var(--boja-svetla);
@@ -1190,9 +1028,6 @@ button:focus-visible {
   width: var(--udeo, 0%);
 }
 
-/* ==========================================================
-   Recenzije: filteri
-   ========================================================== */
 .rec-section {
   padding: 96px 24px 104px;
   background: #fff;
@@ -1259,9 +1094,6 @@ button:focus-visible {
   color: #3f4343;
 }
 
-/* ==========================================================
-   Recenzije: kartice
-   ========================================================== */
 .rec-grid {
   column-count: 3;
   column-gap: 24px;
@@ -1352,7 +1184,6 @@ button:focus-visible {
   color: #3f4343;
 }
 
-/* ----- Animacije (samo kad radi JavaScript) ----- */
 .js .rec {
   opacity: 0;
 }
@@ -1364,23 +1195,16 @@ button:focus-visible {
 }
 
 @keyframes rec-ulaz {
-  from {
-    opacity: 0;
-    transform: translateY(36px) scale(0.96);
-  }
+  from { opacity: 0; transform: translateY(36px) scale(0.96); }
 }
 
-/* zvezdice iskaču jedna za drugom kad se kartica pojavi */
 .js .rec.is-in .star {
   animation: zvezda-ulaz 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
   animation-delay: calc(var(--d, 0s) + 0.35s + var(--i) * 80ms);
 }
 
 @keyframes zvezda-ulaz {
-  from {
-    opacity: 0;
-    transform: scale(0.1) rotate(-60deg);
-  }
+  from { opacity: 0; transform: scale(0.1) rotate(-60deg); }
 }
 
 .js .sumarno .star {
@@ -1397,146 +1221,6 @@ button:focus-visible {
   opacity: 0.3;
 }
 
-/* ==========================================================
-   Recenzije: mobilni
-   ========================================================== */
-@media (max-width: 1000px) {
-  .rec-grid {
-    column-count: 2;
-  }
-}
-
-@media (max-width: 900px) {
-  .rec-intro {
-    padding: 48px 16px 72px;
-  }
-
-  .rec-intro__inner {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-
-  .sumarno {
-    padding: 28px 24px;
-  }
-
-  .rec-section {
-    padding: 64px 16px 72px;
-  }
-}
-
-@media (max-width: 640px) {
-  .rec-grid {
-    column-count: 1;
-  }
-
-  .sumarno__gore {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-}
-
-/* ==========================================================
-   Cela strana: zajednički detalji i animacije
-   ========================================================== */
-main {
-  overflow-x: clip; /* da elementi koji dolaze sa strane ne prave horizontalni skrol */
-}
-
-body {
-  animation: stranica-ulaz 0.6s ease backwards;
-}
-
-@keyframes stranica-ulaz {
-  from { opacity: 0; }
-}
-
-/* traka napretka skrola (pravi je script.js) */
-.progress {
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 100%;
-  height: 3px;
-  background: var(--boja-siva);
-  transform: scaleX(var(--p, 0));
-  transform-origin: left;
-  pointer-events: none;
-}
-
-/* logo se pri prelasku mišem malo nakrivi */
-.navbar__logo img {
-  transition: height var(--prelaz), transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.navbar__logo:hover img {
-  transform: rotate(-4deg) scale(1.07);
-}
-
-/* talas na dnu hero sekcija se lagano njiše */
-.hero__wave {
-  left: -2%;
-  width: 104%;
-  animation: talas 9s ease-in-out infinite alternate;
-}
-
-@keyframes talas {
-  from { transform: translateX(-1.7%); }
-  to   { transform: translateX(1.7%); }
-}
-
-/* prsten oko glavnog dugmeta na početnoj */
-.hero__cta {
-  position: relative;
-}
-
-.hero__cta::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--boja-akcent);
-  border-radius: inherit;
-  pointer-events: none;
-  animation: prsten 3.6s ease-out 2.4s infinite;
-}
-
-@keyframes prsten {
-  0%   { opacity: 0.85; transform: scale(1); }
-  70%,
-  100% { opacity: 0; transform: scale(1.22, 1.6); }
-}
-
-/* ikonice u footeru */
-.footer__ico {
-  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.footer__contact li:hover .footer__ico {
-  transform: scale(1.14) rotate(-8deg);
-}
-
-/* kolone ponude se podižu */
-.ponuda__kolona {
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
-}
-
-.ponuda__kolona:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 22px 40px rgba(103, 108, 108, 0.3);
-}
-
-/* fotografija na O nama se blago zumira */
-.about__photo {
-  transition: transform 0.6s ease, box-shadow 0.6s ease;
-}
-
-.about__photo:hover {
-  transform: scale(1.02);
-  box-shadow: 0 28px 56px rgba(103, 108, 108, 0.5);
-}
-
-/* ----- Pojavljivanje pri skrolu (samo kad radi JavaScript) ----- */
 .js [data-reveal] {
   opacity: 0;
 }
@@ -1567,17 +1251,20 @@ body {
   from { opacity: 0; transform: translateX(56px); }
 }
 
-@media (max-width: 900px) {
-  .js [data-reveal="levo"].is-visible,
-  .js [data-reveal="desno"].is-visible {
-    animation-name: pojava-gore;
-  }
+@keyframes stranica-ulaz {
+  from { opacity: 0; }
 }
 
-/* ==========================================================
-   Prijava i registracija
-   ========================================================== */
-/* POZADINA: images/login-hero.jpg (ili .jpeg / .png / .webp), inače crtež plaže */
+@keyframes talas {
+  from { transform: translateX(-1.7%); }
+  to { transform: translateX(1.7%); }
+}
+
+@keyframes prsten {
+  0% { opacity: 0.85; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.22, 1.6); }
+}
+
 .auth {
   position: relative;
   display: flex;
@@ -1599,7 +1286,6 @@ body {
   background-position: center;
 }
 
-/* ----- Ime agencije: tačkica na slovu "i" je sunce ----- */
 .brand {
   display: flex;
   flex-direction: column;
@@ -1681,7 +1367,6 @@ body {
   from { transform: scaleX(0); }
 }
 
-/* ----- Kartica ----- */
 .auth__karta {
   width: 100%;
   max-width: 480px;
@@ -1693,7 +1378,6 @@ body {
   animation: izlazak 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s backwards;
 }
 
-/* ----- Tabovi ----- */
 .tabs {
   position: relative;
   display: grid;
@@ -1730,7 +1414,6 @@ body {
   border-radius: 999px;
 }
 
-/* ----- Paneli (prelaz levo/desno) ----- */
 .auth__telo {
   margin: 0 -18px;
 }
@@ -1756,7 +1439,7 @@ body {
 }
 
 .js .panel.is-before { transform: translateX(-36px); }
-.js .panel.is-after  { transform: translateX(36px); }
+.js .panel.is-after { transform: translateX(36px); }
 
 .js .panel.is-active {
   opacity: 1;
@@ -1782,7 +1465,6 @@ body {
   color: #3f4343;
 }
 
-/* ----- Polja ----- */
 .field {
   margin-bottom: 16px;
 }
@@ -1899,7 +1581,6 @@ body {
   height: 20px;
 }
 
-/* ----- Jačina lozinke ----- */
 .jacina {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1932,7 +1613,6 @@ body {
   color: #3f4343;
 }
 
-/* ----- Zapamti me i zaboravljena lozinka ----- */
 .auth__meta {
   display: flex;
   flex-wrap: wrap;
@@ -2008,7 +1688,6 @@ body {
   border-bottom-color: var(--boja-siva);
 }
 
-/* ----- Dugme ----- */
 .auth__btn {
   position: relative;
   width: 100%;
@@ -2079,14 +1758,268 @@ body {
   text-align: center;
 }
 
-/* ----- Mobilni ----- */
+/* Admin panel stilovi */
+.admin-panel {
+  width: 100%;
+  max-width: 820px;
+  padding: 32px;
+  color: var(--boja-teksta);
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 4px solid var(--boja-akcent);
+  border-radius: 24px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
+}
+
+.admin-panel__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-panel__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--boja-akcent);
+  border-radius: 999px;
+}
+
+.admin-panel__badge .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.admin-panel__title {
+  margin-top: 8px;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.admin-panel__sub {
+  color: var(--boja-siva);
+}
+
+.admin-panel__logout,
+.admin-del {
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--boja-siva);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background var(--prelaz);
+}
+
+.admin-panel__logout:hover,
+.admin-del:hover {
+  background: var(--boja-teksta);
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-stat {
+  padding: 18px;
+  background: var(--boja-svetla);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.admin-stat strong {
+  display: block;
+  font-size: 26px;
+}
+
+.admin-box {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--boja-svetla);
+  border-radius: 18px;
+}
+
+.admin-box h3 {
+  margin-bottom: 14px;
+  font-size: 19px;
+}
+
+.admin-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.admin-form .auth__btn {
+  grid-column: 1 / -1;
+}
+
+.admin-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  font: inherit;
+  background: #fff;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--boja-akcent);
+}
+
+.admin-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+}
+
+.admin-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+}
+
+@media (max-width: 1000px) {
+  .ponuda__grid {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+  .rec-grid {
+    column-count: 2;
+  }
+}
+
 @media (max-width: 900px) {
+  .navbar__inner {
+    padding: 0 16px;
+  }
+  .navbar__burger {
+    display: flex;
+  }
+  .navbar__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding: 24px 16px 28px;
+    background: var(--boja-svetla);
+    border-bottom: 2px solid var(--boja-akcent);
+    box-shadow: 0 8px 16px rgba(103, 108, 108, 0.25);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity var(--prelaz), transform var(--prelaz), visibility var(--prelaz);
+  }
+  .navbar__menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .navbar__list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .navbar__link {
+    font-size: 19px;
+  }
+  .navbar__cta {
+    margin-left: 0;
+    text-align: center;
+  }
+  .navbar__cta::before {
+    display: none;
+  }
+  .hero {
+    gap: 40px;
+    padding: 56px 16px 120px;
+  }
+  .hero__wave {
+    height: 56px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+  .cards li:nth-child(2) {
+    margin-top: 0;
+  }
+  .card {
+    height: 270px;
+  }
+  .page-hero {
+    min-height: 44vh;
+    padding: 56px 16px 100px;
+  }
+  .about, .rec-intro {
+    padding: 48px 16px 72px;
+  }
+  .about__inner, .rec-intro__inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .about__photo {
+    aspect-ratio: 16 / 10;
+  }
+  .ponuda, .rec-section {
+    padding: 64px 16px 72px;
+  }
+  .ponuda__kolona {
+    padding: 24px;
+  }
+  .cta-band {
+    padding: 56px 16px;
+  }
+  .footer__inner {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    padding: 48px 16px 36px;
+  }
   .auth {
     padding: 40px 16px 120px;
   }
-
   .brand {
     margin-bottom: 28px;
+  }
+  .js [data-reveal="levo"].is-visible,
+  .js [data-reveal="desno"].is-visible {
+    animation-name: pojava-gore;
+  }
+}
+
+@media (max-width: 640px) {
+  .rec-grid {
+    column-count: 1;
+  }
+  .sumarno__gore {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .admin-stats,
+  .admin-form {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -2095,13 +2028,80 @@ body {
     padding: 24px 20px 26px;
     border-radius: 24px;
   }
-
   .field-red {
     grid-template-columns: 1fr;
   }
-
   .brand__sub::before,
   .brand__sub::after {
     width: 32px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .card.is-flipped .card__face--back .card__title,
+  .card.is-flipped .card__face--back .card__text {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* ===== Work and Travel, prikaz ponuda i korisnički panel ===== */
+.ponuda__grid--jedna {
+  grid-template-columns: 1fr;
+  max-width: 640px;
+}
+
+.wat-tekst {
+  margin: 0;
+  color: var(--boja-siva);
+  line-height: 1.65;
+}
+
+.ponuda__prazno {
+  display: block;
+  color: var(--boja-siva);
+}
+
+.ponuda--svetla {
+  background: var(--boja-svetla);
+}
+
+.wat-uslovi__inner {
+  display: block;
+  max-width: 720px;
+}
+
+.wat-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wat-lista li {
+  position: relative;
+  padding: 12px 0 12px 32px;
+  border-bottom: 1px solid rgba(103, 108, 108, 0.25);
+  color: var(--boja-siva);
+  line-height: 1.5;
+}
+
+.wat-lista li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--boja-akcent);
 }
