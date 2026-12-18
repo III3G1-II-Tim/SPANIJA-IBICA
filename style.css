@@ -1826,7 +1826,7 @@ button:focus-visible {
 
 .admin-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -2052,4 +2052,56 @@ button:focus-visible {
     opacity: 1;
     transform: none;
   }
+}
+
+
+/* ===== Work and Travel, prikaz ponuda i korisnički panel ===== */
+.ponuda__grid--jedna {
+  grid-template-columns: 1fr;
+  max-width: 640px;
+}
+
+.wat-tekst {
+  margin: 0;
+  color: var(--boja-siva);
+  line-height: 1.65;
+}
+
+.ponuda__prazno {
+  display: block;
+  color: var(--boja-siva);
+}
+
+.ponuda--svetla {
+  background: var(--boja-svetla);
+}
+
+.wat-uslovi__inner {
+  display: block;
+  max-width: 720px;
+}
+
+.wat-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wat-lista li {
+  position: relative;
+  padding: 12px 0 12px 32px;
+  border-bottom: 1px solid rgba(103, 108, 108, 0.25);
+  color: var(--boja-siva);
+  line-height: 1.5;
+}
+
+.wat-lista li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--boja-akcent);
 }

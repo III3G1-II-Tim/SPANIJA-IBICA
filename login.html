@@ -44,6 +44,7 @@
           <li><a class="navbar__link" href="o-nama.html">O nama</a></li>
           <li><a class="navbar__link" href="#kontakt">Kontakt</a></li>
           <li><a class="navbar__link" href="recenzije.html">Recenzije</a></li>
+          <li><a class="navbar__link" href="work-and-travel.html">Work and Travel</a></li>
           <li>
             <a class="navbar__link is-active nav-auth-link" href="login.html" aria-current="page">
               <svg class="icon nav-auth-icon" aria-hidden="true"><use href="#i-admin"/></svg>
@@ -268,7 +269,8 @@
         <div class="admin-box">
           <h3>Dodaj novu ponudu</h3>
           <form class="admin-form" id="admin-ponuda-forma">
-            <input class="admin-input" type="text" name="tip" placeholder="Tip (npr. Letovi, Hoteli)" required>
+            <input class="admin-input" type="text" name="tip" list="tipovi-ponuda" placeholder="Tip (npr. Letovi, Hoteli)" required>
+            <datalist id="tipovi-ponuda"><option value="Letovi"><option value="Trajekti"><option value="Hoteli"><option value="Work and Travel"></datalist>
             <input class="admin-input" type="text" name="naziv" placeholder="Naziv ponude" required>
             <input class="admin-input" type="text" name="opis" placeholder="Opis">
             <input class="admin-input" type="text" name="cena" placeholder="Cena (npr. od 140 €)" required>
@@ -285,6 +287,25 @@
         <div class="admin-box">
           <h3>Registrovani korisnici</h3>
           <ul class="admin-list" id="admin-korisnici-lista"></ul>
+        </div>
+      </div>
+
+      <!-- ===== PRIKAZ KAD SE ULOGUJE OBICAN KORISNIK ===== -->
+      <div class="admin-panel" id="korisnik-panel" hidden>
+        <div class="admin-panel__top">
+          <div class="admin-panel__title-wrap">
+            <span class="admin-panel__badge">
+              <svg class="icon" aria-hidden="true"><use href="#i-admin"/></svg>
+              Korisnik
+            </span>
+            <h2 class="admin-panel__title" id="korisnik-ime">Moj nalog</h2>
+            <p class="admin-panel__sub" id="korisnik-email"></p>
+          </div>
+          <button class="admin-panel__logout" type="button" id="korisnik-logout">Odjavi se</button>
+        </div>
+        <div class="admin-box">
+          <h3>Moji podaci</h3>
+          <ul class="admin-list" id="korisnik-podaci"></ul>
         </div>
       </div>
 
@@ -307,6 +328,7 @@
           <li><a href="index.html">Početna</a></li>
           <li><a href="o-nama.html">O nama</a></li>
           <li><a href="recenzije.html">Recenzije</a></li>
+          <li><a href="work-and-travel.html">Work and Travel</a></li>
           <li><a href="login.html">LogIn</a></li>
         </ul>
       </nav>
@@ -337,6 +359,7 @@
     <p class="footer__copy">© <span id="godina">2026</span> Ibiza Agencija. Sva prava zadržana.</p>
   </footer>
 
+  <script src="store.js"></script>
   <script src="script.js"></script>
   <script src="auth.js"></script>
 </body>

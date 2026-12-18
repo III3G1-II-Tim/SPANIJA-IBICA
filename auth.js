@@ -11,6 +11,7 @@
   const adminPanel = document.getElementById("admin-panel");
   const REDOSLED = ["prijava", "registracija", "reset"];
 
+  const API = window.IbizaAPI;
   const SESSION_KEY = "ibiza_session";
 
   const getSession = () => {
@@ -30,6 +31,14 @@
     localStorage.removeItem(SESSION_KEY);
     window.dispatchEvent(new Event("ibiza-auth-change"));
   };
+
+  const odjaviSe = () => {
+    const sess = getSession();
+    if (sess && sess.token) API.odjava(sess.token).catch(() => {});
+    clearSession();
+  };
+
+  const korisnikPanel = document.getElementById("korisnik-panel");
 
   const prilagodiVisinu = () => {
     const aktivan = karta.querySelector(".panel.is-active");
@@ -192,12 +201,8 @@
       delBtn.className = "admin-del";
       delBtn.textContent = "Obriši";
       delBtn.addEventListener("click", async () => {
-        const res = await fetch(`/api/admin/ponude/${p.id}`, {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
-        if (res.ok) renderPonude(data.ponude, token);
+        const res = await API.obrisi(token, p.id);
+        if (res.ok) renderPonude(res.data.ponude, token);
       });
 
       li.appendChild(info);
@@ -209,13 +214,15 @@
   const ucitajAdminPanel = async (session) => {
     if (!adminPanel || !session || session.korisnik?.uloga !== "admin") return;
 
-    const res = await fetch("/api/admin/pregled", {
-      headers: { Authorization: `Bearer ${session.token}` },
-    });
-    if (!res.ok) return;
+    const res = await API.pregled(session.token);
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) clearSession();
+      return;
+    }
 
-    const data = await res.json();
+    const data = res.data;
     karta.hidden = true;
+    if (korisnikPanel) korisnikPanel.hidden = true;
     adminPanel.hidden = false;
 
     document.getElementById("admin-ime").textContent =
@@ -228,7 +235,7 @@
       { label: "Korisnika", val: data.statistika.ukupnoKorisnika },
       { label: "Ponuda", val: data.statistika.ukupnoPonuda },
       { label: "Server", val: data.statistika.statusServera },
-    ].forEach((s) => {
+    ].filter((s) => s.val !== null && s.val !== undefined).forEach((s) => {
       const card = document.createElement("div");
       card.className = "admin-stat";
       const v = document.createElement("strong");
@@ -252,13 +259,49 @@
     });
   };
 
+  const prikaziFormu = () => {
+    if (adminPanel) adminPanel.hidden = true;
+    if (korisnikPanel) korisnikPanel.hidden = true;
+    karta.hidden = false;
+    prilagodiVisinu();
+  };
+
+  const ucitajKorisnika = async (session) => {
+    if (!korisnikPanel || !session) return;
+    const res = await API.profil(session.token);
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) clearSession();
+      return;
+    }
+    const k = res.data.korisnik;
+    karta.hidden = true;
+    if (adminPanel) adminPanel.hidden = true;
+    korisnikPanel.hidden = false;
+    document.getElementById("korisnik-ime").textContent = `Dobrodošao, ${k.ime} ${k.prezime}`;
+    document.getElementById("korisnik-email").textContent = k.email;
+    const lista = document.getElementById("korisnik-podaci");
+    lista.textContent = "";
+    [["Ime i prezime", `${k.ime} ${k.prezime}`], ["Email", k.email], ["Telefon", k.telefon || "—"], ["Adresa", k.adresa || "—"]].forEach(([naziv, vrednost]) => {
+      const li = document.createElement("li");
+      li.className = "admin-item";
+      li.textContent = `${naziv}: ${vrednost}`;
+      lista.appendChild(li);
+    });
+  };
+
   const logoutBtn = document.getElementById("admin-logout");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
-      clearSession();
-      if (adminPanel) adminPanel.hidden = true;
-      karta.hidden = false;
-      prilagodiVisinu();
+      odjaviSe();
+      prikaziFormu();
+    });
+  }
+
+  const korisnikLogout = document.getElementById("korisnik-logout");
+  if (korisnikLogout) {
+    korisnikLogout.addEventListener("click", () => {
+      odjaviSe();
+      prikaziFormu();
     });
   }
 
@@ -273,15 +316,8 @@
       const payload = Object.fromEntries(formData.entries());
       const statusEl = document.getElementById("admin-status");
 
-      const res = await fetch("/api/admin/ponude", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
+      const res = await API.dodaj(session.token, payload);
+      const data = res.data;
       statusEl.textContent = data.poruka || "";
       if (res.ok) {
         ponudaForma.reset();
@@ -302,22 +338,21 @@
     const payload = Object.fromEntries(new FormData(forma).entries());
 
     try {
-      const res = await fetch(`/api/${tip}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
+      const res = await API.posalji(tip, payload);
+      const data = res.data;
       status.textContent = data.poruka || "Zahtev je obrađen.";
 
       if (res.ok && data.token && data.korisnik) {
-        setSession({ token: data.token, korisnik: data.korisnik });
+        const sess = { token: data.token, korisnik: data.korisnik };
+        setSession(sess);
         if (data.korisnik.uloga === "admin") {
-          await ucitajAdminPanel({ token: data.token, korisnik: data.korisnik });
+          await ucitajAdminPanel(sess);
+        } else {
+          await ucitajKorisnika(sess);
         }
       }
     } catch {
-      status.textContent = "Server nije dostupan. Pokreni server komandom npm start.";
+      status.textContent = "Došlo je do greške. Pokušaj ponovo.";
     } finally {
       dugme.disabled = false;
       dugme.classList.remove("is-loading");
@@ -343,8 +378,9 @@
   prikazi(REDOSLED.includes(trazen) ? trazen : "prijava");
 
   const existing = getSession();
-  if (existing && existing.korisnik?.uloga === "admin") {
-    ucitajAdminPanel(existing);
+  if (existing && existing.korisnik) {
+    if (existing.korisnik.uloga === "admin") ucitajAdminPanel(existing);
+    else ucitajKorisnika(existing);
   }
 
   requestAnimationFrame(() =>
